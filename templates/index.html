@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Housing Finance - Loan Eligibility Dashboard</title>
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 10% 20%, rgb(15, 23, 42) 0%, rgb(9, 12, 22) 100%);
+            min-height: 100vh;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+            outline: none;
+        }
+        .glow-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .glow-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: all 0.5s ease;
+        }
+        .glow-btn:hover::after {
+            left: 100%;
+        }
+        /* Custom slide-in animations */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-slide-up {
+            animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Hide scrollbars but keep functionality */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="text-slate-200 antialiased font-sans p-4 md:p-8 flex flex-col items-center justify-start">
+
+    <!-- Header Section -->
+    <header class="w-full max-w-6xl mb-8 flex flex-col md:flex-row items-center justify-between gap-4 animate-slide-up">
+        <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i class="fa-solid fa-house-laptop text-2xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Dream Housing Finance</h1>
+                <p class="text-xs text-indigo-400 font-medium tracking-widest uppercase">Loan Underwriting Dashboard</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 bg-slate-800/60 p-1.5 rounded-lg border border-slate-700/50">
+            <span class="text-xs font-semibold px-3 py-1 rounded bg-indigo-500/10 text-indigo-300 flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                FastAPI Server Active
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left: Application Form (7 cols) -->
+        <section class="lg:col-span-7 glass-panel rounded-2xl p-6 md:p-8 animate-slide-up" style="animation-delay: 0.1s;">
+            <div class="flex items-center justify-between border-b border-slate-700/50 pb-4 mb-6">
+                <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar text-indigo-400"></i>
+                    Loan Application Details
+                </h2>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs text-slate-400">Model:</label>
+                    <select id="model_type" class="glass-input text-xs rounded px-2 py-1 cursor-pointer">
+                        <option value="rf">Random Forest (Tuned)</option>
+                        <option value="dt">Decision Tree (Tuned)</option>
+                    </select>
+                </div>
+            </div>
+
+            <form id="loanForm" class="space-y-6">
+                <!-- Group 1: General Info -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Dependents</label>
+                        <input type="number" id="no_of_dependents" name="no_of_dependents" min="0" max="15" value="0" class="glass-input w-full rounded-xl py-2.5 px-4 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Education Status</label>
+                        <select id="education" name="education" class="glass-input w-full rounded-xl py-2.5 px-4 text-sm" required>
+                            <option value="Graduate">Graduate</option>
+                            <option value="Not Graduate">Not Graduate</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Self Employed?</label>
+                        <select id="self_employed" name="self_employed" class="glass-input w-full rounded-xl py-2.5 px-4 text-sm" required>
+                            <option value="No">No (Salaried)</option>
+                            <option value="Yes">Yes (Business Owner)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Group 2: Loan Parameters -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Annual Income</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                            <input type="number" id="income_annum" name="income_annum" min="0" value="4500000" class="glass-input w-full rounded-xl py-2.5 pl-8 pr-4 text-sm" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Requested Loan</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                            <input type="number" id="loan_amount" name="loan_amount" min="0" value="12000000" class="glass-input w-full rounded-xl py-2.5 pl-8 pr-4 text-sm" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 uppercase mb-2">Loan Term (Years)</label>
+                        <input type="number" id="loan_term" name="loan_term" min="1" max="40" value="15" class="glass-input w-full rounded-xl py-2.5 px-4 text-sm" required>
+                    </div>
+                </div>
+
+                <!-- CIBIL Slider -->
+                <div class="bg-slate-800/40 p-5 rounded-2xl border border-slate-700/30">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-bold text-slate-300 uppercase flex items-center gap-1.5">
+                            <i class="fa-solid fa-gauge-high text-indigo-400"></i>
+                            CIBIL Score
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span id="cibilVal" class="text-lg font-extrabold text-white">720</span>
+                            <span id="cibilBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">Good</span>
+                        </div>
+                    </div>
+                    <input type="range" id="cibil_score" name="cibil_score" min="300" max="900" value="720" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+                    <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-medium">
+                        <span>POOR (300)</span>
+                        <span>FAIR (580)</span>
+                        <span>GOOD (670)</span>
+                        <span>EXCELLENT (800+)</span>
+                    </div>
+                </div>
+
+                <!-- Group 3: Assets -->
+                <div>
+                    <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+                        <i class="fa-solid fa-vault"></i>
+                        Applicant Asset Valuations
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Immovable Assets Group -->
+                        <div class="space-y-4 p-4 rounded-xl bg-slate-800/20 border border-slate-700/20">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-slate-300">Immovable Assets</span>
+                                <span id="immovable_total" class="text-xs font-bold text-indigo-400">$20,000,000</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-400 uppercase mb-1.5">Residential Assets</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+                                    <input type="number" id="residential_assets_value" name="residential_assets_value" value="12000000" class="glass-input w-full rounded-lg py-1.5 pl-6 pr-3 text-xs asset-input">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-400 uppercase mb-1.5">Commercial Assets</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+                                    <input type="number" id="commercial_assets_value" name="commercial_assets_value" value="8000000" class="glass-input w-full rounded-lg py-1.5 pl-6 pr-3 text-xs asset-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Movable Assets Group -->
+                        <div class="space-y-4 p-4 rounded-xl bg-slate-800/20 border border-slate-700/20">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-semibold text-slate-300">Movable Assets</span>
+                                <span id="movable_total" class="text-xs font-bold text-indigo-400">$11,000,000</span>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-400 uppercase mb-1.5">Bank Balance/Assets</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+                                    <input type="number" id="bank_asset_value" name="bank_asset_value" value="3000000" class="glass-input w-full rounded-lg py-1.5 pl-6 pr-3 text-xs asset-input">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-medium text-slate-400 uppercase mb-1.5">Luxury Assets</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs">$</span>
+                                    <input type="number" id="luxury_assets_value" name="luxury_assets_value" value="8000000" class="glass-input w-full rounded-lg py-1.5 pl-6 pr-3 text-xs asset-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="glow-btn w-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold py-3.5 px-6 rounded-xl transition shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 text-sm">
+                    Evaluate Loan Application
+                </button>
+            </form>
+        </section>
+        
+        <!-- Right: Results Panel (5 cols) -->
+        <section class="lg:col-span-5 space-y-6 lg:sticky lg:top-8 animate-slide-up" style="animation-delay: 0.2s;">
+            
+            <!-- Default placeholder card -->
+            <div id="placeholderResult" class="glass-panel rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
+                <div class="h-16 w-16 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 mb-4 animate-pulse">
+                    <i class="fa-solid fa-fingerprint text-3xl"></i>
+                </div>
+                <h3 class="text-md font-bold text-white mb-2">Awaiting Underwriting</h3>
+                <p class="text-xs text-slate-400 max-w-xs">Fill out the applicant details and submit the form to predict loan approval using our tuned ML model.</p>
+            </div>
+
+            <!-- Loader card (hidden) -->
+            <div id="loaderResult" class="hidden glass-panel rounded-2xl p-8 flex flex-col items-center justify-center text-center min-h-[400px]">
+                <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500 mb-4"></div>
+                <h3 class="text-md font-bold text-white mb-1">Evaluating Underwriting Criteria</h3>
+                <p class="text-xs text-slate-400">Scaling features and mapping weights...</p>
+            </div>
+
+            <!-- Real Results card (hidden) -->
+            <div id="actualResult" class="hidden glass-panel rounded-2xl p-6 md:p-8 space-y-6">
+                <div class="text-center">
+                    <div id="statusIconContainer" class="h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 border shadow-inner">
+                        <i id="statusIcon" class="fa-solid text-3xl"></i>
+                    </div>
+                    <div id="statusBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2"></div>
+                    <h3 id="statusTitle" class="text-2xl font-extrabold text-white">Approved</h3>
+                    <p class="text-xs text-slate-400 mt-1">Application qualifies based on fitted metrics.</p>
+                </div>
+
+                <!-- Metrics breakdown -->
+                <div class="space-y-4 border-t border-slate-700/50 pt-6">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <i class="fa-solid fa-chart-simple text-indigo-400"></i>
+                        Prediction Breakdown
+                    </h4>
+
+                    <!-- Probability Score -->
+                    <div class="bg-slate-800/30 p-4 rounded-xl border border-slate-700/20">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs text-slate-400 font-semibold">Approval Probability</span>
+                            <span id="probValue" class="text-sm font-extrabold text-white">92.4%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                            <div id="probBar" class="h-full rounded-full transition-all duration-1000" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Details list -->
+                    <div class="space-y-3 text-xs font-medium bg-slate-800/10 p-4 rounded-xl border border-slate-700/10">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">CIBIL Score Rating:</span>
+                            <span id="cibilRatingText" class="text-white font-bold">Excellent</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">Active Model:</span>
+                            <span id="activeModelText" class="text-white">Random Forest Classifier</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400">Movable Asset Ratio:</span>
+                            <span id="movableAssetRatio" class="text-white">2.56</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-2">
+                    <button type="button" onclick="resetForm()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition flex items-center gap-1.5 mx-auto">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        Evaluate another application
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mt-12 pt-6 border-t border-slate-800 text-center text-xs text-slate-500 animate-slide-up" style="animation-delay: 0.3s;">
+        <p>&copy; 2026 Dream Housing Finance Corp. All rights reserved. Automated Loan Eligiblity Engine v1.0.0</p>
+    </footer>
+
+    <!-- Frontend logic -->
+    <script>
+        // DOM Elements
+        const loanForm = document.getElementById('loanForm');
+        const cibilInput = document.getElementById('cibil_score');
+        const cibilVal = document.getElementById('cibilVal');
+        const cibilBadge = document.getElementById('cibilBadge');
+        
+        const assetInputs = document.querySelectorAll('.asset-input');
+        const immovableTotal = document.getElementById('immovable_total');
+        const movableTotal = document.getElementById('movable_total');
+        
+        // Output components
+        const placeholderResult = document.getElementById('placeholderResult');
+        const loaderResult = document.getElementById('loaderResult');
+        const actualResult = document.getElementById('actualResult');
+        const statusIconContainer = document.getElementById('statusIconContainer');
+        const statusIcon = document.getElementById('statusIcon');
+        const statusBadge = document.getElementById('statusBadge');
+        const statusTitle = document.getElementById('statusTitle');
+        const probValue = document.getElementById('probValue');
+        const probBar = document.getElementById('probBar');
+        const cibilRatingText = document.getElementById('cibilRatingText');
+        const activeModelText = document.getElementById('activeModelText');
+        const movableAssetRatio = document.getElementById('movableAssetRatio');
+
+        // Dynamic CIBIL badge updates
+        cibilInput.addEventListener('input', (e) => {
+            const score = parseInt(e.target.value);
+            cibilVal.textContent = score;
+            
+            let rating = "Poor";
+            let colorClass = "bg-rose-500/10 text-rose-300 border-rose-500/20";
+            
+            if (score >= 800) {
+                rating = "Excellent";
+                colorClass = "bg-emerald-500/10 text-emerald-300 border-emerald-500/20";
+            } else if (score >= 740) {
+                rating = "Very Good";
+                colorClass = "bg-teal-500/10 text-teal-300 border-teal-500/20";
+            } else if (score >= 670) {
+                rating = "Good";
+                colorClass = "bg-indigo-500/10 text-indigo-300 border-indigo-500/20";
+            } else if (score >= 580) {
+                rating = "Fair";
+                colorClass = "bg-amber-500/10 text-amber-300 border-amber-500/20";
+            }
+            
+            cibilBadge.textContent = rating;
+            cibilBadge.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${colorClass}`;
+        });
+
+        // Dynamic totals calculation for assets
+        function formatUSD(num) {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
+        }
+
+        function calculateAssetTotals() {
+            const resVal = parseFloat(document.getElementById('residential_assets_value').value) || 0;
+            const comVal = parseFloat(document.getElementById('commercial_assets_value').value) || 0;
+            const bankVal = parseFloat(document.getElementById('bank_asset_value').value) || 0;
+            const luxVal = parseFloat(document.getElementById('luxury_assets_value').value) || 0;
+            
+            const immovable = resVal + comVal;
+            const movable = bankVal + luxVal;
+            
+            immovableTotal.textContent = formatUSD(immovable);
+            movableTotal.textContent = formatUSD(movable);
+        }
+
+        assetInputs.forEach(input => {
+            input.addEventListener('input', calculateAssetTotals);
+        });
+
+        // Initial trigger
+        calculateAssetTotals();
+
+        // Form Submit Prediction trigger
+        loanForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loader
+            placeholderResult.classList.add('hidden');
+            actualResult.classList.add('hidden');
+            loaderResult.classList.remove('hidden');
+            
+            const formData = new FormData(loanForm);
+            const model_type = document.getElementById('model_type').value;
+            
+            const payload = {
+                no_of_dependents: parseInt(formData.get('no_of_dependents')),
+                education: formData.get('education'),
+                self_employed: formData.get('self_employed') === 'Yes' ? 'Yes' : 'No',
+                income_annum: parseFloat(formData.get('income_annum')),
+                loan_amount: parseFloat(formData.get('loan_amount')),
+                loan_term: parseInt(formData.get('loan_term')),
+                cibil_score: parseInt(formData.get('cibil_score')),
+                residential_assets_value: parseFloat(formData.get('residential_assets_value')),
+                commercial_assets_value: parseFloat(formData.get('commercial_assets_value')),
+                luxury_assets_value: parseFloat(formData.get('luxury_assets_value')),
+                bank_asset_value: parseFloat(formData.get('bank_asset_value')),
+                model_type: model_type
+            };
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Prediction API call failed');
+                }
+                
+                const data = await response.json();
+                displayResults(data, payload);
+                
+            } catch (err) {
+                console.error(err);
+                alert('Inference Request failed: ' + err.message);
+                resetForm();
+            }
+        });
+
+        // Display Inference Results
+        function displayResults(data, payload) {
+            // Hide Loader
+            loaderResult.classList.add('hidden');
+            actualResult.classList.remove('hidden');
+            
+            const isApproved = data.status_code === 1;
+            
+            // Update Text
+            statusTitle.textContent = data.loan_status;
+            cibilRatingText.textContent = data.cibil_rating;
+            activeModelText.textContent = data.model_used;
+            
+            // Calculate movable assets ratio (Movable Assets / Requested Loan)
+            const movableAssets = payload.bank_asset_value + payload.luxury_assets_value;
+            const ratio = payload.loan_amount > 0 ? (movableAssets / payload.loan_amount).toFixed(2) : "0.00";
+            movableAssetRatio.textContent = ratio;
+
+            const percentage = (data.approval_probability * 100).toFixed(1);
+            probValue.textContent = `${percentage}%`;
+            probBar.style.width = `${percentage}%`;
+            
+            // Update Styling based on approval
+            if (isApproved) {
+                // Status Icon
+                statusIconContainer.className = "h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-emerald-500/10 border-emerald-500/30 text-emerald-400 shadow-[0_0_15px_rgba(16,185,129,0.1)]";
+                statusIcon.className = "fa-solid fa-shield-check text-3xl";
+                
+                // Status Badge
+                statusBadge.textContent = "Low Risk";
+                statusBadge.className = "inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/20";
+                
+                // Progress Bar
+                probBar.className = "h-full rounded-full transition-all duration-1000 bg-gradient-to-r from-emerald-500 to-teal-400";
+            } else {
+                // Status Icon
+                statusIconContainer.className = "h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-rose-500/10 border-rose-500/30 text-rose-400 shadow-[0_0_15px_rgba(244,63,94,0.1)]";
+                statusIcon.className = "fa-solid fa-triangle-exclamation text-3xl";
+                
+                // Status Badge
+                statusBadge.textContent = "High Risk";
+                statusBadge.className = "inline-block text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 bg-rose-500/10 text-rose-300 border border-rose-500/20";
+                
+                // Progress Bar
+                probBar.className = "h-full rounded-full transition-all duration-1000 bg-gradient-to-r from-rose-500 to-amber-500";
+            }
+        }
+
+        // Reset
+        function resetForm() {
+            actualResult.classList.add('hidden');
+            loaderResult.classList.add('hidden');
+            placeholderResult.classList.remove('hidden');
+            loanForm.reset();
+            cibilInput.dispatchEvent(new Event('input'));
+            calculateAssetTotals();
+        }
+    </script>
+</body>
+</html>
